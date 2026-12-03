@@ -92,7 +92,7 @@
           "name": "Misc Services",
           "price": "100.00",
           "priceCurrency": "USD",
-          "description": "One-off and custom jobs that are not on the list. $100. Contact the studio before checking out to agree on the job."
+          "description": "One-off and custom jobs that are not on the list, billed in multiples of $100. Contact the studio before checking out to agree on the job and the total."
         }
       ]
     }
@@ -271,11 +271,16 @@
         <div class="card" id="misc">
           <span class="icon">🧰</span>
           <h3>Misc Services</h3>
-          <p><strong>$100</strong></p>
-          <p>Need something that isn't on this list? One-off and custom jobs are $100. Please contact me before checking out so we can agree on the job and make sure $100 covers it.</p>
+          <p><strong>From $100</strong></p>
+          <p>Need something that isn't on this list? One-off and custom jobs are billed in multiples of $100. Please contact me before checking out so we can agree on the job and the total.</p>
+          <div style="display:flex;gap:0.5rem;align-items:center;margin-top:0.75rem;flex-wrap:wrap;">
+            <label for="miscUnits" style="font-size:0.85rem;color:var(--muted);">Units of $100:</label>
+            <input type="number" id="miscUnits" min="1" max="50" step="1" value="1" style="width:70px;padding:0.5rem;border:1px solid #444;border-radius:4px;background:#1a1a1a;color:#fff;">
+            <span id="miscTotal" style="font-size:0.9rem;color:var(--text);">Total: $100</span>
+          </div>
           <div class="card-actions">
             <a href="/contact?service=misc" class="btn btn-primary">Contact Me First</a>
-            <a href="/checkout?amount=10000&amp;item=misc" class="btn btn-outline btn-sm" target="_blank">Pay Now</a>
+            <a href="/checkout?amount=10000&amp;item=misc" id="miscPayBtn" class="btn btn-outline btn-sm" target="_blank">Pay Now</a>
           </div>
         </div>
       </div>
@@ -347,6 +352,26 @@
   payBtn.addEventListener('click', function(e) {
     e.preventDefault();
     window.open(payBtn.href, '_blank');
+  });
+  update();
+})();
+(function() {
+  var unitsInput = document.getElementById('miscUnits');
+  var totalEl = document.getElementById('miscTotal');
+  var payBtn = document.getElementById('miscPayBtn');
+  if (!unitsInput) return;
+
+  function update() {
+    var units = Math.min(50, Math.max(1, parseInt(unitsInput.value, 10) || 1));
+    var total = units * 100;
+    totalEl.textContent = 'Total: $' + total.toLocaleString('en-US');
+    payBtn.href = '/checkout?amount=' + (total * 100) + '&item=misc';
+  }
+
+  unitsInput.addEventListener('input', update);
+  unitsInput.addEventListener('change', function() {
+    unitsInput.value = Math.min(50, Math.max(1, parseInt(unitsInput.value, 10) || 1));
+    update();
   });
   update();
 })();
