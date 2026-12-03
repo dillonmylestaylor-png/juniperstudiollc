@@ -8,6 +8,9 @@ exports.handler = async (event) => {
     const priceId = params.price;
     const customAmount = params.amount ? parseInt(params.amount, 10) : null;
     const plugin = params.plugin;
+    // Custom-amount checkouts (?amount=) are named 'Recording Session' unless ?item= picks one of these.
+    const customItemNames = { misc: 'Misc Services' };
+    const customItemName = customItemNames[params.item] || 'Recording Session';
 
     if (plugin) {
       const { getPlugin } = require('./utils/plugins');
@@ -99,7 +102,7 @@ exports.handler = async (event) => {
         : {
             price_data: {
               currency: 'usd',
-              product_data: { name: 'Recording Session' },
+              product_data: { name: customItemName },
               unit_amount: customAmount,
             },
             quantity: 1,
